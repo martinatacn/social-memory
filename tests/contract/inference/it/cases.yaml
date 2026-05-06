@@ -1,0 +1,12 @@
+positive:
+  - text: "Anna e Ben si sposano il 14 giugno 2026"
+    expected_category: wedding_anniversary
+  - text: "Maria ha avuto un bambino martedì scorso"
+    expected_category: child_birthday
+  - text: "Emma è nata il 22 settembre 2025"
+    expected_category: child_birthday
+  - text: "Il matrimonio di Tom e Sue è stato il 3 marzo"
+    expected_category: wedding_anniversary
+negative:
+  - text: "Andiamo a cena stasera"
+  - text: "Ho bisogno di fare la spesa"

@@ -1,0 +1,14 @@
+# Cross-language negative cases — primary=en, text in DE/FR/IT/ES must NOT trigger
+negative_cross_language:
+  - text: "Anna und Ben heiraten am 14. Juni"
+    primary_language: en
+    should_trigger: false
+  - text: "Maria hat gestern ein Baby bekommen"
+    primary_language: en
+    should_trigger: false
+  - text: "Anna et Ben se marient le 14 juin"
+    primary_language: en
+    should_trigger: false
+  - text: "Maria a eu un bébé hier"
+    primary_language: en
+    should_trigger: false
