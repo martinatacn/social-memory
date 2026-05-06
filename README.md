@@ -1,7 +1,7 @@
 # Birthday Assistant
 
 > **Disclaimer — Demo Project**
-> This project was developed as a demonstration during the **Anthropic Partner Base Camp** programme. It was built with the assistance of Claude Code (Anthropic's AI coding assistant) and Spec-Kit as a showcase of AI-assisted software development practices.
+> This project was developed as a demonstration during the **Anthropic Partner Base Camp** programme. It was built with the assistance of Claude Code (Anthropic's AI coding assistant) and Spec-Kit as a showcase of AI-assisted software development practices. An overview of the features and architecture can be found with the explainer.html page.
 >
 > This is a **test and demo project only**. It is provided as-is, without any warranty or guarantee of fitness for a particular purpose. The authors and contributors accept **no liability** whatsoever for any direct, indirect, incidental, or consequential damages arising from the use or misuse of this software. Use entirely at your own risk.
 
