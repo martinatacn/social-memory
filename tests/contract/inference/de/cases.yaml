@@ -1,0 +1,21 @@
+positive:
+  - text: "Anna und Ben heiraten am 14. Juni 2026"
+    expected_category: wedding_anniversary
+  - text: "Ich bin zur Hochzeit von Sarah eingeladen"
+    expected_category: wedding_anniversary
+  - text: "Maria hat gestern ein Baby bekommen"
+    expected_category: child_birthday
+  - text: "Tom und Sue haben am 3. März ein Mädchen zur Welt gebracht"
+    expected_category: child_birthday
+  - text: "Die Trauung von Klaus und Petra ist am 15. Juli"
+    expected_category: wedding_anniversary
+  - text: "Emma wurde am 22. September 2025 geboren"
+    expected_category: child_birthday
+  - text: "Meine Cousine hat geheiratet, gestern war die Zeremonie"
+    expected_category: wedding_anniversary
+  - text: "Heute ist Nina als Neugeborenes zur Welt gekommen"
+    expected_category: child_birthday
+negative:
+  - text: "Lass uns heute Abend essen gehen"
+  - text: "Ich muss einkaufen"
+  - text: "Das Wetter ist schön"

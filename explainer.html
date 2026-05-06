@@ -1,0 +1,842 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>SocialMemory — Birthday Greetings Assistant</title>
+  <style>
+    :root {
+      --wa: #25D366;
+      --wa-dark: #128C7E;
+      --bg: #0A0E1A;
+      --bg2: #111827;
+      --surface: #1A2035;
+      --surface2: #1F2A40;
+      --border: #2D3748;
+      --text: #E2E8F0;
+      --muted: #8896AA;
+      --blue: #60A5FA;
+      --purple: #C084FC;
+      --amber: #FBBF24;
+      --rose: #FB7185;
+      --r: 12px;
+      --rl: 20px;
+    }
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    html { scroll-behavior: smooth; }
+    body { background: var(--bg); color: var(--text); font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', system-ui, sans-serif; line-height: 1.6; overflow-x: hidden; }
+    h1 { font-size: clamp(2.4rem, 6vw, 4rem); font-weight: 800; line-height: 1.1; letter-spacing: -0.02em; }
+    h2 { font-size: clamp(1.7rem, 4vw, 2.6rem); font-weight: 700; line-height: 1.2; letter-spacing: -0.01em; }
+    h3 { font-size: 1.15rem; font-weight: 600; }
+    p { color: var(--muted); }
+    .wrap { max-width: 1080px; margin: 0 auto; padding: 0 24px; }
+    section { padding: 96px 24px; }
+    section > .wrap { padding: 0; }
+
+    /* ── NAV ── */
+    nav {
+      position: fixed; top: 0; left: 0; right: 0; z-index: 100;
+      padding: 14px 24px;
+      display: flex; align-items: center; justify-content: space-between;
+      background: rgba(10,14,26,0.88); backdrop-filter: blur(20px);
+      border-bottom: 1px solid rgba(255,255,255,0.06);
+    }
+    .nav-logo { display: flex; align-items: center; gap: 10px; font-weight: 700; font-size: 1.05rem; color: var(--text); text-decoration: none; }
+    .nav-icon { width: 30px; height: 30px; background: linear-gradient(135deg, var(--wa), var(--wa-dark)); border-radius: 8px; display: flex; align-items: center; justify-content: center; font-size: 15px; }
+    .nav-links { display: flex; gap: 28px; list-style: none; }
+    .nav-links a { color: var(--muted); text-decoration: none; font-size: 0.875rem; transition: color .2s; }
+    .nav-links a:hover { color: var(--text); }
+    @media (max-width: 640px) { .nav-links { display: none; } }
+
+    /* ── HERO ── */
+    #hero {
+      min-height: 100vh; display: flex; align-items: center;
+      padding: 120px 24px 80px; position: relative; overflow: hidden;
+    }
+    #hero::before {
+      content: ''; position: absolute; top: -200px; right: -150px;
+      width: 700px; height: 700px;
+      background: radial-gradient(circle, rgba(37,211,102,.09) 0%, transparent 70%);
+      pointer-events: none;
+    }
+    #hero::after {
+      content: ''; position: absolute; bottom: -200px; left: -150px;
+      width: 500px; height: 500px;
+      background: radial-gradient(circle, rgba(96,165,250,.07) 0%, transparent 70%);
+      pointer-events: none;
+    }
+    .hero-grid { max-width: 1080px; margin: 0 auto; display: grid; grid-template-columns: 1fr 1fr; gap: 60px; align-items: center; }
+    @media (max-width: 768px) { .hero-grid { grid-template-columns: 1fr; } .hero-phone { display: none !important; } }
+    .hero-badge {
+      display: inline-flex; align-items: center; gap: 8px;
+      background: rgba(37,211,102,.1); border: 1px solid rgba(37,211,102,.3);
+      border-radius: 100px; padding: 5px 14px; font-size: .78rem; color: var(--wa); margin-bottom: 22px;
+    }
+    .hero-badge .dot { width: 6px; height: 6px; background: var(--wa); border-radius: 50%; animation: blink 2s ease-in-out infinite; }
+    @keyframes blink { 0%,100% { opacity:1; } 50% { opacity:.3; } }
+    .hero-title { margin-bottom: 22px; color: var(--text); }
+    .grad { background: linear-gradient(135deg, var(--wa) 0%, var(--blue) 100%); -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text; }
+    .hero-desc { font-size: 1.08rem; margin-bottom: 36px; max-width: 46ch; }
+    .hero-stats { display: flex; gap: 36px; }
+    .stat-val { font-size: 1.8rem; font-weight: 800; color: var(--wa); line-height: 1; }
+    .stat-lbl { font-size: .75rem; color: var(--muted); }
+
+    /* ── PHONE MOCKUP ── */
+    .phone-frame {
+      width: 270px; height: 540px; background: #1A1A2E; border-radius: 38px;
+      border: 2px solid rgba(255,255,255,.1); overflow: hidden;
+      box-shadow: 0 40px 80px rgba(0,0,0,.6), 0 0 0 1px rgba(255,255,255,.04);
+      position: relative; animation: float 6s ease-in-out infinite;
+    }
+    @keyframes float { 0%,100% { transform: translateY(0); } 50% { transform: translateY(-10px); } }
+    .phone-notch { position: absolute; top: 0; left: 50%; transform: translateX(-50%); width: 110px; height: 26px; background: #1A1A2E; border-radius: 0 0 18px 18px; z-index: 10; }
+    .wa-chat { height: 100%; display: flex; flex-direction: column; background: #0B141A; background-image: radial-gradient(rgba(255,255,255,.012) 1px, transparent 1px); background-size: 20px 20px; }
+    .wa-header { background: #202C33; padding: 34px 12px 10px; display: flex; align-items: center; gap: 10px; flex-shrink: 0; }
+    .wa-avatar { width: 34px; height: 34px; border-radius: 50%; background: linear-gradient(135deg, var(--wa), var(--wa-dark)); display: flex; align-items: center; justify-content: center; font-size: 17px; flex-shrink: 0; }
+    .wa-name { font-size: .82rem; font-weight: 600; color: #E9EDEF; }
+    .wa-status { font-size: .67rem; color: #8696A0; }
+    .wa-msgs { flex: 1; padding: 10px 8px; display: flex; flex-direction: column; gap: 6px; overflow: hidden; }
+    .msg { max-width: 82%; padding: 6px 10px 4px; border-radius: 8px; font-size: .7rem; line-height: 1.45; opacity: 0; transform: translateY(6px); }
+    .msg.show { animation: msgIn .35s ease forwards; }
+    @keyframes msgIn { to { opacity:1; transform:translateY(0); } }
+    .msg-out { background: #005C4B; color: #E9EDEF; align-self: flex-end; border-radius: 8px 8px 2px 8px; }
+    .msg-in { background: #202C33; color: #E9EDEF; align-self: flex-start; border-radius: 8px 8px 8px 2px; }
+    .msg-time { font-size: .58rem; color: rgba(255,255,255,.35); display: block; text-align: right; margin-top: 1px; }
+    .wa-inputbar { background: #202C33; padding: 8px 10px; display: flex; align-items: center; flex-shrink: 0; }
+    .wa-inputbox { flex: 1; background: #2A3942; border-radius: 20px; padding: 7px 14px; font-size: .72rem; color: #8696A0; }
+
+    /* ── SECTION LABEL ── */
+    .slabel { display: inline-flex; align-items: center; gap: 8px; font-size: .75rem; font-weight: 600; text-transform: uppercase; letter-spacing: .1em; color: var(--wa); margin-bottom: 14px; }
+    .slabel::before { content: ''; width: 18px; height: 2px; background: var(--wa); }
+
+    /* ── HOW IT WORKS ── */
+    #how { background: var(--bg2); }
+    .steps { display: grid; grid-template-columns: repeat(3,1fr); gap: 22px; margin-top: 56px; }
+    @media (max-width: 768px) { .steps { grid-template-columns: 1fr; } }
+    .step-card {
+      background: var(--surface); border: 1px solid var(--border); border-radius: var(--rl); padding: 28px;
+      position: relative; overflow: hidden; transition: transform .3s, border-color .3s;
+    }
+    .step-card:hover { transform: translateY(-4px); border-color: rgba(37,211,102,.3); }
+    .step-card::before { content: ''; position: absolute; top: 0; left: 0; right: 0; height: 3px; }
+    .step-card:nth-child(1)::before { background: linear-gradient(90deg, var(--wa), var(--wa-dark)); }
+    .step-card:nth-child(2)::before { background: linear-gradient(90deg, var(--blue), var(--purple)); }
+    .step-card:nth-child(3)::before { background: linear-gradient(90deg, var(--amber), var(--rose)); }
+    .step-num { font-size: 3rem; font-weight: 900; line-height: 1; opacity: .1; color: var(--text); margin-bottom: 12px; }
+    .step-icon { font-size: 1.8rem; margin-bottom: 14px; display: block; }
+    .step-card h3 { color: var(--text); margin-bottom: 10px; }
+    .step-feats { list-style: none; margin-top: 16px; display: flex; flex-direction: column; gap: 7px; }
+    .step-feats li { display: flex; align-items: flex-start; gap: 7px; font-size: .8rem; color: var(--muted); }
+    .step-feats li::before { content: '→'; color: var(--wa); flex-shrink: 0; }
+
+    /* ── ARCH ── */
+    #arch { position: relative; }
+    .arch-wrap { margin-top: 56px; }
+
+    /* SVG path draw animation */
+    .ap {
+      stroke-dasharray: 800;
+      stroke-dashoffset: 800;
+      transition: stroke-dashoffset 1.2s ease;
+    }
+    .ap.drawn { stroke-dashoffset: 0; }
+
+    /* ── FLOWS ── */
+    #flows { background: var(--bg2); }
+    .flow-tabs { display: flex; gap: 8px; margin-bottom: 28px; border-bottom: 1px solid var(--border); padding-bottom: 14px; flex-wrap: wrap; }
+    .ftab { padding: 7px 18px; border-radius: 8px; border: 1px solid transparent; cursor: pointer; font-size: .83rem; font-weight: 500; color: var(--muted); background: transparent; transition: all .2s; font-family: inherit; }
+    .ftab:hover { color: var(--text); border-color: var(--border); }
+    .ftab.on { background: var(--surface); border-color: var(--wa); color: var(--wa); }
+    .fpanel { display: none; }
+    .fpanel.on { display: block; }
+    .flow-layout { display: flex; gap: 40px; align-items: flex-start; flex-wrap: wrap; }
+    .flow-steps { flex: 1; min-width: 260px; display: flex; flex-direction: column; gap: 0; }
+    .fstep { display: flex; gap: 16px; align-items: flex-start; padding: 16px 0; }
+    .fstep-num {
+      width: 30px; height: 30px; border-radius: 50%; background: var(--surface2); border: 1px solid var(--border);
+      display: flex; align-items: center; justify-content: center; font-size: .78rem; font-weight: 700;
+      color: var(--wa); flex-shrink: 0; margin-top: 2px;
+    }
+    .fstep strong { color: var(--text); font-size: .88rem; display: block; margin-bottom: 4px; }
+    .fstep p { font-size: .78rem; max-width: 100%; margin: 0; }
+    .fconn { width: 1px; height: 16px; background: var(--border); margin-left: 14px; }
+
+    /* ── DATA MODEL ── */
+    #model { background: var(--bg); }
+    .ents { display: grid; grid-template-columns: repeat(auto-fit, minmax(270px,1fr)); gap: 18px; margin-top: 56px; }
+    .ent { background: var(--surface); border: 1px solid var(--border); border-radius: var(--r); overflow: hidden; }
+    .ent-hd { padding: 14px 18px; display: flex; align-items: center; gap: 10px; border-bottom: 1px solid var(--border); }
+    .ent-ico { width: 30px; height: 30px; border-radius: 7px; display: flex; align-items: center; justify-content: center; font-size: 15px; flex-shrink: 0; }
+    .ent-name { font-weight: 600; font-size: .9rem; color: var(--text); }
+    .ent-desc { font-size: .7rem; color: var(--muted); }
+    .ent-fields { padding: 10px 18px; display: flex; flex-direction: column; gap: 6px; }
+    .field { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+    .fn { font-family: 'SF Mono','Cascadia Code',monospace; font-size: .72rem; color: var(--blue); }
+    .ft { font-family: 'SF Mono','Cascadia Code',monospace; font-size: .68rem; color: var(--muted); background: var(--bg); padding: 1px 7px; border-radius: 3px; }
+    .fk-badge { font-size: .62rem; padding: 1px 6px; border-radius: 3px; }
+    .pk { background: rgba(251,191,36,.14); color: var(--amber); }
+    .fk { background: rgba(96,165,250,.14); color: var(--blue); }
+    .uq { background: rgba(192,132,252,.14); color: var(--purple); }
+    .sm { margin: 8px 18px 14px; padding: 12px; background: var(--bg); border-radius: 8px; border: 1px solid var(--border); }
+    .sm-title { font-size: .72rem; font-weight: 600; color: var(--text); margin-bottom: 8px; }
+    .sm-nodes { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+    .sn { padding: 3px 10px; border-radius: 12px; font-size: .68rem; font-weight: 600; font-family: monospace; }
+    .sa { font-size: .7rem; color: var(--muted); }
+    .sm-extra { font-size: .67rem; color: var(--muted); margin-top: 4px; }
+
+    /* ── TECH ── */
+    #tech { background: var(--bg2); }
+    .techs { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px,1fr)); gap: 18px; margin-top: 56px; }
+    .tcard { background: var(--surface); border: 1px solid var(--border); border-radius: var(--r); padding: 22px; transition: transform .3s, border-color .3s; }
+    .tcard:hover { transform: translateY(-3px); border-color: rgba(255,255,255,.18); }
+    .tcard-hd { display: flex; align-items: center; gap: 12px; margin-bottom: 11px; }
+    .tlogo { width: 38px; height: 38px; border-radius: 9px; display: flex; align-items: center; justify-content: center; font-size: 19px; flex-shrink: 0; }
+    .tname { font-weight: 600; font-size: .92rem; color: var(--text); }
+    .tver { font-size: .68rem; color: var(--muted); font-family: monospace; }
+    .tcard p { font-size: .8rem; line-height: 1.55; }
+    .ttag { display: inline-block; padding: 2px 8px; border-radius: 4px; font-size: .65rem; font-weight: 600; margin-top: 10px; }
+
+    /* ── PRIVACY ── */
+    #priv { background: var(--bg); }
+    .priv-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 56px; align-items: center; margin-top: 56px; }
+    @media (max-width: 768px) { .priv-grid { grid-template-columns: 1fr; } }
+    .priv-device { background: var(--surface); border: 2px solid var(--wa); border-radius: var(--rl); padding: 28px; position: relative; }
+    .priv-label { position: absolute; top: -11px; left: 22px; background: var(--wa); color: #000; font-size: .68rem; font-weight: 700; padding: 2px 12px; border-radius: 100px; }
+    .priv-items { display: flex; flex-direction: column; gap: 10px; }
+    .priv-item { display: flex; align-items: center; gap: 12px; background: var(--bg); border: 1px solid var(--border); border-radius: 9px; padding: 10px 14px; font-size: .82rem; }
+    .priv-exit { display: flex; align-items: center; gap: 8px; margin-top: 14px; padding: 9px 14px; background: rgba(37,211,102,.1); border: 1px dashed rgba(37,211,102,.4); border-radius: 9px; font-size: .76rem; color: var(--wa); }
+    .guar { display: flex; gap: 14px; align-items: flex-start; }
+    .guar + .guar { margin-top: 22px; }
+    .guar-ico { width: 38px; height: 38px; border-radius: 9px; background: rgba(37,211,102,.1); display: flex; align-items: center; justify-content: center; font-size: 18px; flex-shrink: 0; }
+    .guar h4 { font-size: .92rem; font-weight: 600; color: var(--text); margin-bottom: 3px; }
+    .guar p { font-size: .8rem; max-width: 100%; }
+
+    /* ── FADE-UP ── */
+    .fu { opacity: 0; transform: translateY(22px); transition: opacity .6s ease, transform .6s ease; }
+    .fu.vis { opacity: 1; transform: translateY(0); }
+    .fu:nth-child(2) { transition-delay: .1s; }
+    .fu:nth-child(3) { transition-delay: .2s; }
+    .fu:nth-child(4) { transition-delay: .3s; }
+    .fu:nth-child(5) { transition-delay: .4s; }
+    .fu:nth-child(6) { transition-delay: .5s; }
+
+    /* ── FOOTER ── */
+    footer { text-align: center; padding: 36px 24px; border-top: 1px solid var(--border); color: var(--muted); font-size: .82rem; }
+    footer strong { color: var(--text); }
+
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after { animation-duration: .01ms !important; transition-duration: .01ms !important; }
+    }
+  </style>
+</head>
+<body>
+
+<!-- ── NAV ── -->
+<nav>
+  <a href="#hero" class="nav-logo">
+    <div class="nav-icon">🎂</div>
+    <span>SocialMemory</span>
+  </a>
+  <ul class="nav-links">
+    <li><a href="#how">How it works</a></li>
+    <li><a href="#arch">Architecture</a></li>
+    <li><a href="#flows">Data flows</a></li>
+    <li><a href="#model">Data model</a></li>
+    <li><a href="#tech">Tech stack</a></li>
+    <li><a href="#priv">Privacy</a></li>
+  </ul>
+</nav>
+
+<!-- ── HERO ── -->
+<section id="hero">
+  <div class="hero-grid">
+    <div>
+      <div class="hero-badge"><span class="dot"></span>Local-first · Encrypted · WhatsApp-native</div>
+      <h1 class="hero-title">Never miss a<br><span class="grad">birthday again</span></h1>
+      <p class="hero-desc">A personal assistant that runs entirely on your device, remembers birthdays, anniversaries, and child births — and proposes greetings through your WhatsApp self-chat after your explicit approval.</p>
+      <div class="hero-stats">
+        <div><div class="stat-val">100%</div><div class="stat-lbl">On-device</div></div>
+        <div><div class="stat-val">0</div><div class="stat-lbl">Cloud copies</div></div>
+        <div><div class="stat-val">5</div><div class="stat-lbl">Languages</div></div>
+        <div><div class="stat-val">≥80%</div><div class="stat-lbl">Test coverage</div></div>
+      </div>
+    </div>
+    <div class="hero-phone" style="display:flex;justify-content:center;">
+      <div class="phone-frame">
+        <div class="phone-notch"></div>
+        <div class="wa-chat">
+          <div class="wa-header">
+            <div class="wa-avatar">🎂</div>
+            <div><div class="wa-name">You</div><div class="wa-status">message yourself</div></div>
+          </div>
+          <div class="wa-msgs" id="hero-chat"></div>
+          <div class="wa-inputbar"><div class="wa-inputbox">Type a message</div></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ── HOW IT WORKS ── -->
+<section id="how">
+  <div class="wrap">
+    <div class="slabel">Process</div>
+    <h2>Three loops, one assistant</h2>
+    <p style="margin-top:10px; max-width:55ch;">SocialMemory operates in three coordinated loops — each designed to minimise friction and ensure nothing important gets missed.</p>
+    <div class="steps">
+      <div class="step-card fu">
+        <div class="step-num">01</div>
+        <span class="step-icon">📝</span>
+        <h3>Remember Dates</h3>
+        <p style="font-size:.85rem;">Add contacts directly, or let the assistant infer recurring dates from natural conversation.</p>
+        <ul class="step-feats">
+          <li>"Anna's birthday is March 15" → stored</li>
+          <li>Mention a wedding → anniversary inferred</li>
+          <li>Mention a birth → child birthday inferred</li>
+          <li>Explicit confirmation required before saving</li>
+        </ul>
+      </div>
+      <div class="step-card fu">
+        <div class="step-num">02</div>
+        <span class="step-icon">⏰</span>
+        <h3>Get Reminded</h3>
+        <p style="font-size:.85rem;">The scheduler fires reminders at your configured lead time, with a ready-to-send draft.</p>
+        <ul class="step-feats">
+          <li>Default: 1 day before + on event day</li>
+          <li>24-hour catch-up if device was offline</li>
+          <li>Multiple events on same day grouped together</li>
+          <li>Templates in 5 languages, 4 tones</li>
+        </ul>
+      </div>
+      <div class="step-card fu">
+        <div class="step-num">03</div>
+        <span class="step-icon">✅</span>
+        <h3>Approve &amp; Send</h3>
+        <p style="font-size:.85rem;">Review the draft, edit if needed, then approve. Every send requires your explicit consent.</p>
+        <ul class="step-feats">
+          <li>Approve as-is, edit, regenerate, or skip</li>
+          <li>Dispatched as a personal message from your account</li>
+          <li>Auto-retry with exp. backoff for up to 1 hour</li>
+          <li>100% of sends have a recorded approval</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ── ARCHITECTURE ── -->
+<section id="arch">
+  <div class="wrap">
+    <div class="slabel">System Design</div>
+    <h2>How the pieces fit together</h2>
+    <p style="margin-top:10px; max-width:60ch;">A local Node.js daemon manages your WhatsApp session, runs the scheduler, and persists everything in an encrypted SQLite database — entirely on your device.</p>
+
+    <div class="arch-wrap fu" id="arch-diag">
+      <svg viewBox="0 0 920 560" xmlns="http://www.w3.org/2000/svg" style="width:100%;max-width:920px;display:block;margin:0 auto;">
+        <defs>
+          <marker id="ag" markerWidth="7" markerHeight="7" refX="5" refY="3" orient="auto"><path d="M0,0 L0,6 L7,3 z" fill="#25D366"/></marker>
+          <marker id="ab" markerWidth="7" markerHeight="7" refX="5" refY="3" orient="auto"><path d="M0,0 L0,6 L7,3 z" fill="#60A5FA"/></marker>
+          <marker id="ap2" markerWidth="7" markerHeight="7" refX="5" refY="3" orient="auto"><path d="M0,0 L0,6 L7,3 z" fill="#C084FC"/></marker>
+          <marker id="aa" markerWidth="7" markerHeight="7" refX="5" refY="3" orient="auto"><path d="M0,0 L0,6 L7,3 z" fill="#FBBF24"/></marker>
+        </defs>
+
+        <!-- Device boundary -->
+        <rect x="18" y="18" width="640" height="520" rx="18" fill="none" stroke="#25D366" stroke-width="1.2" stroke-dasharray="8 4" opacity=".35"/>
+        <text x="36" y="40" font-family="system-ui,sans-serif" font-size="10" fill="#25D366" font-weight="700" opacity=".6" letter-spacing="1">YOUR DEVICE</text>
+
+        <!-- Layer 1: WhatsApp -->
+        <rect x="36" y="52" width="604" height="96" rx="13" fill="#0D2118" stroke="#25D366" stroke-width="1.3"/>
+        <text x="56" y="72" font-family="system-ui,sans-serif" font-size="9" fill="#25D366" opacity=".55" font-weight="700" letter-spacing=".8">WHATSAPP LAYER</text>
+        <!-- Baileys -->
+        <rect x="56" y="80" width="166" height="50" rx="8" fill="rgba(37,211,102,.12)" stroke="rgba(37,211,102,.3)" stroke-width="1"/>
+        <text x="139" y="101" font-family="system-ui,sans-serif" font-size="11" fill="#25D366" text-anchor="middle" font-weight="600">Baileys WS</text>
+        <text x="139" y="116" font-family="system-ui,sans-serif" font-size="8.5" fill="rgba(37,211,102,.55)" text-anchor="middle">@whiskeysockets/baileys</text>
+        <!-- ConversationService -->
+        <rect x="244" y="80" width="174" height="50" rx="8" fill="rgba(37,211,102,.08)" stroke="rgba(37,211,102,.2)" stroke-width="1"/>
+        <text x="331" y="101" font-family="system-ui,sans-serif" font-size="11" fill="#25D366" text-anchor="middle" font-weight="600">ConversationService</text>
+        <text x="331" y="116" font-family="system-ui,sans-serif" font-size="8.5" fill="rgba(37,211,102,.45)" text-anchor="middle">routes self-chat messages</text>
+        <!-- Arrow -->
+        <path d="M222,105 L244,105" stroke="#25D366" stroke-width="1.5" marker-end="url(#ag)" class="ap"/>
+
+        <!-- Layer 2: App Services -->
+        <rect x="36" y="165" width="604" height="130" rx="13" fill="#0D1A2E" stroke="#60A5FA" stroke-width="1.3"/>
+        <text x="56" y="184" font-family="system-ui,sans-serif" font-size="9" fill="#60A5FA" opacity=".55" font-weight="700" letter-spacing=".8">APPLICATION SERVICES</text>
+        <!-- Service boxes row 1 -->
+        <rect x="56" y="192" width="124" height="38" rx="6" fill="rgba(96,165,250,.1)" stroke="rgba(96,165,250,.25)" stroke-width="1"/>
+        <text x="118" y="214" font-family="system-ui,sans-serif" font-size="9.5" fill="#60A5FA" text-anchor="middle">ContactService</text>
+        <rect x="192" y="192" width="124" height="38" rx="6" fill="rgba(96,165,250,.1)" stroke="rgba(96,165,250,.25)" stroke-width="1"/>
+        <text x="254" y="214" font-family="system-ui,sans-serif" font-size="9.5" fill="#60A5FA" text-anchor="middle">EventService</text>
+        <rect x="328" y="192" width="124" height="38" rx="6" fill="rgba(96,165,250,.1)" stroke="rgba(96,165,250,.25)" stroke-width="1"/>
+        <text x="390" y="214" font-family="system-ui,sans-serif" font-size="9.5" fill="#60A5FA" text-anchor="middle">InferenceService</text>
+        <rect x="464" y="192" width="124" height="38" rx="6" fill="rgba(96,165,250,.1)" stroke="rgba(96,165,250,.25)" stroke-width="1"/>
+        <text x="526" y="214" font-family="system-ui,sans-serif" font-size="9.5" fill="#60A5FA" text-anchor="middle">DraftService</text>
+        <!-- Service boxes row 2 -->
+        <rect x="56" y="242" width="144" height="38" rx="6" fill="rgba(96,165,250,.07)" stroke="rgba(96,165,250,.18)" stroke-width="1"/>
+        <text x="128" y="264" font-family="system-ui,sans-serif" font-size="9.5" fill="rgba(96,165,250,.8)" text-anchor="middle">SchedulerService</text>
+        <rect x="212" y="242" width="144" height="38" rx="6" fill="rgba(96,165,250,.07)" stroke="rgba(96,165,250,.18)" stroke-width="1"/>
+        <text x="284" y="264" font-family="system-ui,sans-serif" font-size="9.5" fill="rgba(96,165,250,.8)" text-anchor="middle">DispatchService</text>
+        <rect x="368" y="242" width="236" height="38" rx="6" fill="rgba(96,165,250,.04)" stroke="rgba(96,165,250,.12)" stroke-width="1"/>
+        <text x="486" y="264" font-family="system-ui,sans-serif" font-size="9" fill="rgba(96,165,250,.6)" text-anchor="middle">i18n (en / de / fr / it / es) + NLU lexicons</text>
+        <!-- Arrow layer1→layer2 -->
+        <path d="M331,148 L331,165" stroke="#60A5FA" stroke-width="1.5" marker-end="url(#ab)" class="ap"/>
+
+        <!-- Layer 3: Storage -->
+        <rect x="36" y="312" width="604" height="96" rx="13" fill="#1A1030" stroke="#C084FC" stroke-width="1.3"/>
+        <text x="56" y="331" font-family="system-ui,sans-serif" font-size="9" fill="#C084FC" opacity=".55" font-weight="700" letter-spacing=".8">STORAGE LAYER</text>
+        <rect x="56" y="340" width="218" height="50" rx="8" fill="rgba(192,132,252,.1)" stroke="rgba(192,132,252,.3)" stroke-width="1"/>
+        <text x="165" y="361" font-family="system-ui,sans-serif" font-size="11" fill="#C084FC" text-anchor="middle" font-weight="600">SQLCipher · AES-256</text>
+        <text x="165" y="376" font-family="system-ui,sans-serif" font-size="8.5" fill="rgba(192,132,252,.55)" text-anchor="middle">Contacts · Events · Occurrences · Drafts</text>
+        <rect x="292" y="340" width="156" height="50" rx="8" fill="rgba(192,132,252,.06)" stroke="rgba(192,132,252,.18)" stroke-width="1"/>
+        <text x="370" y="361" font-family="system-ui,sans-serif" font-size="10" fill="rgba(192,132,252,.75)" text-anchor="middle">StoragePort interface</text>
+        <text x="370" y="375" font-family="system-ui,sans-serif" font-size="8.5" fill="rgba(192,132,252,.45)" text-anchor="middle">sqlite-adapter.ts</text>
+        <rect x="464" y="340" width="156" height="50" rx="8" fill="rgba(192,132,252,.06)" stroke="rgba(192,132,252,.18)" stroke-width="1"/>
+        <text x="542" y="361" font-family="system-ui,sans-serif" font-size="10" fill="rgba(192,132,252,.75)" text-anchor="middle">Migrations</text>
+        <text x="542" y="375" font-family="system-ui,sans-serif" font-size="8.5" fill="rgba(192,132,252,.45)" text-anchor="middle">001_initial.sql …</text>
+        <!-- Arrow layer2→layer3 -->
+        <path d="M338,295 L338,312" stroke="#C084FC" stroke-width="1.5" marker-end="url(#ap2)" class="ap"/>
+
+        <!-- Layer 4: Security -->
+        <rect x="36" y="424" width="604" height="86" rx="13" fill="#201A0D" stroke="#FBBF24" stroke-width="1.3"/>
+        <text x="56" y="443" font-family="system-ui,sans-serif" font-size="9" fill="#FBBF24" opacity=".55" font-weight="700" letter-spacing=".8">SECURITY LAYER</text>
+        <rect x="56" y="452" width="218" height="46" rx="8" fill="rgba(251,191,36,.1)" stroke="rgba(251,191,36,.3)" stroke-width="1"/>
+        <text x="165" y="471" font-family="system-ui,sans-serif" font-size="11" fill="#FBBF24" text-anchor="middle" font-weight="600">argon2id KDF</text>
+        <text x="165" y="485" font-family="system-ui,sans-serif" font-size="8.5" fill="rgba(251,191,36,.55)" text-anchor="middle">passphrase → 32-byte SQLCipher key</text>
+        <rect x="292" y="452" width="218" height="46" rx="8" fill="rgba(251,191,36,.07)" stroke="rgba(251,191,36,.2)" stroke-width="1"/>
+        <text x="401" y="471" font-family="system-ui,sans-serif" font-size="11" fill="#FBBF24" text-anchor="middle" font-weight="600">OS Keychain · keytar</text>
+        <text x="401" y="485" font-family="system-ui,sans-serif" font-size="8.5" fill="rgba(251,191,36,.45)" text-anchor="middle">macOS Keychain / Windows Vault / libsecret</text>
+        <!-- Arrow layer3→layer4 -->
+        <path d="M165,408 L165,424" stroke="#FBBF24" stroke-width="1.5" marker-end="url(#aa)" class="ap"/>
+
+        <!-- External: WhatsApp servers -->
+        <rect x="700" y="70" width="200" height="86" rx="13" fill="#0D1A0D" stroke="rgba(37,211,102,.4)" stroke-width="1.3"/>
+        <text x="800" y="97" font-family="system-ui,sans-serif" font-size="12" fill="#25D366" text-anchor="middle" font-weight="700">WhatsApp</text>
+        <text x="800" y="114" font-family="system-ui,sans-serif" font-size="8.5" fill="rgba(37,211,102,.5)" text-anchor="middle">Multi-device WebSocket</text>
+        <text x="800" y="128" font-family="system-ui,sans-serif" font-size="8.5" fill="rgba(37,211,102,.5)" text-anchor="middle">protocol (unofficial)</text>
+        <!-- External: Recipient -->
+        <rect x="700" y="196" width="200" height="66" rx="13" fill="#0D1A0D" stroke="rgba(37,211,102,.4)" stroke-width="1.3"/>
+        <text x="800" y="225" font-family="system-ui,sans-serif" font-size="12" fill="#25D366" text-anchor="middle" font-weight="700">Recipient 📱</text>
+        <text x="800" y="242" font-family="system-ui,sans-serif" font-size="8.5" fill="rgba(37,211,102,.5)" text-anchor="middle">Receives a personal message</text>
+        <!-- Baileys ↔ WA -->
+        <path d="M640,105 L700,113" stroke="#25D366" stroke-width="1.5" stroke-dasharray="5 3" marker-end="url(#ag)" class="ap"/>
+        <!-- WA → Recipient -->
+        <path d="M800,156 L800,196" stroke="rgba(37,211,102,.6)" stroke-width="1.5" marker-end="url(#ag)" class="ap"/>
+        <!-- Label -->
+        <text x="645" y="100" font-family="system-ui,sans-serif" font-size="8" fill="rgba(37,211,102,.5)">approved msg only</text>
+
+        <!-- User interaction label -->
+        <text x="36" y="548" font-family="system-ui,sans-serif" font-size="8.5" fill="rgba(96,165,250,.45)">User interacts via WhatsApp self-chat · NLU: chrono-node + curated lexicons (on-device, no LLM) · Distribution: single binary (pkg / bun compile)</text>
+      </svg>
+    </div>
+  </div>
+</section>
+
+<!-- ── DATA FLOWS ── -->
+<section id="flows">
+  <div class="wrap">
+    <div class="slabel">Data Flows</div>
+    <h2>Follow the message</h2>
+    <p style="margin-top:10px; max-width:58ch;">Two primary flows drive the assistant: storing intent and dispatching greetings. Both begin and end in your WhatsApp self-chat.</p>
+
+    <div style="margin-top:48px;">
+      <div class="flow-tabs">
+        <button class="ftab on" onclick="showFlow('remember',this)">📝 Remember a date</button>
+        <button class="ftab" onclick="showFlow('infer',this)">🧠 Infer from conversation</button>
+        <button class="ftab" onclick="showFlow('remind',this)">🔔 Reminder &amp; send</button>
+      </div>
+
+      <!-- Panel: Remember -->
+      <div id="fp-remember" class="fpanel on">
+        <div class="flow-layout">
+          <div class="flow-steps">
+            <div class="fstep"><div class="fstep-num">1</div><div><strong>User sends command</strong><p>"Add Anna Müller, +41791234567, birthday March 15"</p></div></div>
+            <div class="fconn"></div>
+            <div class="fstep"><div class="fstep-num">2</div><div><strong>ConversationService routes</strong><p>Intent identified: ADD_CONTACT + ADD_EVENT; parsed name, phone, date, category</p></div></div>
+            <div class="fconn"></div>
+            <div class="fstep"><div class="fstep-num">3</div><div><strong>ContactService validates &amp; stores</strong><p>E.164 normalisation, duplicate phone check (FR-026), persisted to SQLCipher DB</p></div></div>
+            <div class="fconn"></div>
+            <div class="fstep"><div class="fstep-num">4</div><div><strong>EventService creates occurrence</strong><p>Annual recurrence resolved via Luxon, next EventOccurrence row inserted with status=pending</p></div></div>
+            <div class="fconn"></div>
+            <div class="fstep"><div class="fstep-num">5</div><div><strong>Confirmation sent to self-chat</strong><p>Baileys sends reply: "Got it! Anna's birthday (15 Mar) saved. Next reminder: 14 Mar 🔔"</p></div></div>
+          </div>
+          <div style="flex:0 0 230px;">
+            <div class="phone-frame" style="width:220px;height:430px;animation:none;margin:0 auto;">
+              <div class="phone-notch"></div>
+              <div class="wa-chat">
+                <div class="wa-header"><div class="wa-avatar">🎂</div><div><div class="wa-name">You</div><div class="wa-status">message yourself</div></div></div>
+                <div class="wa-msgs">
+                  <div class="msg msg-out show" style="animation-delay:.1s">Remember Anna Müller +41791234567 birthday March 15<span class="msg-time">09:41 ✓✓</span></div>
+                  <div class="msg msg-in show" style="animation-delay:.7s;font-size:.65rem">✅ Got it!<br><br>👤 <strong>Anna Müller</strong><br>📅 Birthday: 15 March (annual)<br><br>Next reminder: 14 March 🔔<span class="msg-time">09:41</span></div>
+                </div>
+                <div class="wa-inputbar"><div class="wa-inputbox">Type a message</div></div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Panel: Infer -->
+      <div id="fp-infer" class="fpanel">
+        <div class="flow-layout">
+          <div class="flow-steps">
+            <div class="fstep"><div class="fstep-num">1</div><div><strong>User mentions event naturally</strong><p>"Just heard Max and Lisa got married last Saturday the 3rd!"</p></div></div>
+            <div class="fconn"></div>
+            <div class="fstep"><div class="fstep-num">2</div><div><strong>InferenceService detects trigger</strong><p>Wedding lexicon matched (EN); chrono-node extracts "last Saturday the 3rd" → date resolved</p></div></div>
+            <div class="fconn"></div>
+            <div class="fstep"><div class="fstep-num">3</div><div><strong>Name extraction &amp; contact lookup</strong><p>"Max" and "Lisa" extracted; resolved against existing contacts by display name (FR-011)</p></div></div>
+            <div class="fconn"></div>
+            <div class="fstep"><div class="fstep-num">4</div><div><strong>Confirmation prompt sent</strong><p>Assistant asks: "Save May 3 as Max &amp; Lisa's wedding anniversary? yes/no"</p></div></div>
+            <div class="fconn"></div>
+            <div class="fstep"><div class="fstep-num">5</div><div><strong>User confirms → event persisted</strong><p>Annual wedding_anniversary event stored; SchedulerService will fire reminder next year on May 2–3</p></div></div>
+          </div>
+          <div style="flex:0 0 230px;">
+            <div class="phone-frame" style="width:220px;height:430px;animation:none;margin:0 auto;">
+              <div class="phone-notch"></div>
+              <div class="wa-chat">
+                <div class="wa-header"><div class="wa-avatar">🎂</div><div><div class="wa-name">You</div><div class="wa-status">message yourself</div></div></div>
+                <div class="wa-msgs">
+                  <div class="msg msg-out show" style="animation-delay:.1s;font-size:.64rem">Just heard Max and Lisa got married last Saturday the 3rd!<span class="msg-time">14:22 ✓✓</span></div>
+                  <div class="msg msg-in show" style="animation-delay:.8s;font-size:.63rem">🎊 Should I save <strong>May 3</strong> as Max &amp; Lisa's wedding anniversary? Reply <strong>yes</strong> or <strong>no</strong>.<span class="msg-time">14:22</span></div>
+                  <div class="msg msg-out show" style="animation-delay:1.5s">yes<span class="msg-time">14:23 ✓✓</span></div>
+                  <div class="msg msg-in show" style="animation-delay:2.1s;font-size:.65rem">✅ Saved! I'll remind you of their anniversary each year 💑<span class="msg-time">14:23</span></div>
+                </div>
+                <div class="wa-inputbar"><div class="wa-inputbox">Type a message</div></div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Panel: Remind -->
+      <div id="fp-remind" class="fpanel">
+        <div class="flow-layout">
+          <div class="flow-steps">
+            <div class="fstep"><div class="fstep-num">1</div><div><strong>SchedulerService fires</strong><p>lead_time_days before event date; DraftService generates personalised template (category × language × tone)</p></div></div>
+            <div class="fconn"></div>
+            <div class="fstep"><div class="fstep-num">2</div><div><strong>Reminder sent to self-chat</strong><p>Draft greeting displayed; EventOccurrence status → fired; user can approve, edit, regenerate, or skip</p></div></div>
+            <div class="fconn"></div>
+            <div class="fstep"><div class="fstep-num">3</div><div><strong>User approves</strong><p>GreetingDraft status → approved; approval recorded as audit trail entry (SC-006)</p></div></div>
+            <div class="fconn"></div>
+            <div class="fstep"><div class="fstep-num">4</div><div><strong>DispatchService sends via Baileys</strong><p>Message dispatched from user's WhatsApp account to recipient; retry budget: 1 hour (exp. backoff 30s base)</p></div></div>
+            <div class="fconn"></div>
+            <div class="fstep"><div class="fstep-num">5</div><div><strong>Occurrence marked sent</strong><p>EventOccurrence → sent; GreetingDraft → sent; DispatchAttempt row persisted; 90-day retention clock starts</p></div></div>
+          </div>
+          <div style="flex:0 0 230px;">
+            <div class="phone-frame" style="width:220px;height:430px;animation:none;margin:0 auto;">
+              <div class="phone-notch"></div>
+              <div class="wa-chat">
+                <div class="wa-header"><div class="wa-avatar">🎂</div><div><div class="wa-name">You</div><div class="wa-status">message yourself</div></div></div>
+                <div class="wa-msgs">
+                  <div class="msg msg-in show" style="animation-delay:.2s;font-size:.62rem">🎂 <strong>Anna's birthday</strong> is tomorrow!<br><br>Proposed:<br><em>"Happy birthday, Anna! Wishing you a wonderful day 🎉"</em><br><br>Reply <strong>send</strong>, <strong>edit</strong>, <strong>more</strong>, or <strong>skip</strong><span class="msg-time">08:00</span></div>
+                  <div class="msg msg-out show" style="animation-delay:1.2s">send<span class="msg-time">08:03 ✓✓</span></div>
+                  <div class="msg msg-in show" style="animation-delay:2s;font-size:.65rem">✅ Sent to Anna Müller!<br><span style="color:rgba(37,211,102,.75)">Delivered 08:03 ✓</span><span class="msg-time">08:03</span></div>
+                </div>
+                <div class="wa-inputbar"><div class="wa-inputbox">Type a message</div></div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ── DATA MODEL ── -->
+<section id="model">
+  <div class="wrap">
+    <div class="slabel">Data Model</div>
+    <h2>Entities &amp; relationships</h2>
+    <p style="margin-top:10px;max-width:58ch;">All entities live in the SQLCipher-encrypted local database. No personal data appears anywhere else.</p>
+    <div class="ents">
+
+      <div class="ent fu">
+        <div class="ent-hd">
+          <div class="ent-ico" style="background:rgba(37,211,102,.12)">👤</div>
+          <div><div class="ent-name">Contact</div><div class="ent-desc">Phone number as unique key</div></div>
+        </div>
+        <div class="ent-fields">
+          <div class="field"><span class="fn">id</span><span class="ft">INTEGER</span><span class="fk-badge pk">PK</span></div>
+          <div class="field"><span class="fn">phone_e164</span><span class="ft">TEXT</span><span class="fk-badge uq">UQ</span></div>
+          <div class="field"><span class="fn">display_name</span><span class="ft">TEXT</span></div>
+          <div class="field"><span class="fn">relationship</span><span class="ft">TEXT?</span></div>
+          <div class="field"><span class="fn">tone_override</span><span class="ft">TEXT?</span></div>
+          <div class="field"><span class="fn">language_override</span><span class="ft">TEXT?</span></div>
+        </div>
+      </div>
+
+      <div class="ent fu">
+        <div class="ent-hd">
+          <div class="ent-ico" style="background:rgba(96,165,250,.12)">📅</div>
+          <div><div class="ent-name">Event</div><div class="ent-desc">Annual recurring date for a contact</div></div>
+        </div>
+        <div class="ent-fields">
+          <div class="field"><span class="fn">id</span><span class="ft">INTEGER</span><span class="fk-badge pk">PK</span></div>
+          <div class="field"><span class="fn">contact_id</span><span class="ft">INTEGER</span><span class="fk-badge fk">FK</span></div>
+          <div class="field"><span class="fn">category</span><span class="ft">TEXT</span></div>
+          <div class="field"><span class="fn">origin_date</span><span class="ft">DATE</span></div>
+          <div class="field"><span class="fn">recurrence</span><span class="ft">TEXT</span></div>
+          <div class="field"><span class="fn">inferred</span><span class="ft">BOOL</span></div>
+        </div>
+      </div>
+
+      <div class="ent fu">
+        <div class="ent-hd">
+          <div class="ent-ico" style="background:rgba(192,132,252,.12)">⏰</div>
+          <div><div class="ent-name">EventOccurrence</div><div class="ent-desc">Scheduled reminder instance</div></div>
+        </div>
+        <div class="ent-fields">
+          <div class="field"><span class="fn">id</span><span class="ft">INTEGER</span><span class="fk-badge pk">PK</span></div>
+          <div class="field"><span class="fn">event_id</span><span class="ft">INTEGER</span><span class="fk-badge fk">FK</span></div>
+          <div class="field"><span class="fn">scheduled_fire_at</span><span class="ft">DATETIME</span></div>
+          <div class="field"><span class="fn">status</span><span class="ft">TEXT</span></div>
+          <div class="field"><span class="fn">fired_at</span><span class="ft">DATETIME?</span></div>
+        </div>
+        <div class="sm">
+          <div class="sm-title">State machine</div>
+          <div class="sm-nodes">
+            <span class="sn" style="background:rgba(96,165,250,.14);color:#60A5FA">pending</span>
+            <span class="sa">→</span>
+            <span class="sn" style="background:rgba(251,191,36,.14);color:#FBBF24">fired</span>
+            <span class="sa">→</span>
+            <span class="sn" style="background:rgba(37,211,102,.14);color:#25D366">sent</span>
+          </div>
+          <div class="sm-extra">also: skipped · sent_late · missed · failed_after_retries</div>
+        </div>
+      </div>
+
+      <div class="ent fu">
+        <div class="ent-hd">
+          <div class="ent-ico" style="background:rgba(251,191,36,.12)">✉️</div>
+          <div><div class="ent-name">GreetingDraft</div><div class="ent-desc">Proposed message for an occurrence</div></div>
+        </div>
+        <div class="ent-fields">
+          <div class="field"><span class="fn">id</span><span class="ft">INTEGER</span><span class="fk-badge pk">PK</span></div>
+          <div class="field"><span class="fn">occurrence_id</span><span class="ft">INTEGER</span><span class="fk-badge fk">FK</span></div>
+          <div class="field"><span class="fn">body</span><span class="ft">TEXT</span></div>
+          <div class="field"><span class="fn">edited_body</span><span class="ft">TEXT?</span></div>
+          <div class="field"><span class="fn">status</span><span class="ft">TEXT</span></div>
+          <div class="field"><span class="fn">template_variant_id</span><span class="ft">TEXT</span></div>
+        </div>
+        <div class="sm">
+          <div class="sm-title">State machine</div>
+          <div class="sm-nodes">
+            <span class="sn" style="background:rgba(96,165,250,.14);color:#60A5FA">proposed</span>
+            <span class="sa">→</span>
+            <span class="sn" style="background:rgba(251,191,36,.14);color:#FBBF24">approved</span>
+            <span class="sa">→</span>
+            <span class="sn" style="background:rgba(37,211,102,.14);color:#25D366">sent</span>
+          </div>
+          <div class="sm-extra">also: edited · skipped</div>
+        </div>
+      </div>
+
+      <div class="ent fu">
+        <div class="ent-hd">
+          <div class="ent-ico" style="background:rgba(251,113,133,.12)">🔄</div>
+          <div><div class="ent-name">DispatchAttempt</div><div class="ent-desc">WhatsApp send attempt w/ backoff</div></div>
+        </div>
+        <div class="ent-fields">
+          <div class="field"><span class="fn">id</span><span class="ft">INTEGER</span><span class="fk-badge pk">PK</span></div>
+          <div class="field"><span class="fn">draft_id</span><span class="ft">INTEGER</span><span class="fk-badge fk">FK</span></div>
+          <div class="field"><span class="fn">attempt_number</span><span class="ft">INTEGER</span></div>
+          <div class="field"><span class="fn">outcome</span><span class="ft">TEXT</span></div>
+          <div class="field"><span class="fn">error_class</span><span class="ft">TEXT?</span></div>
+        </div>
+        <div style="padding:0 18px 14px;font-size:.72rem;color:var(--muted)">
+          Retry: 30s → 60s → 120s … (exp. backoff, 1h cap)<br>
+          Auto-purged after 90 days (FR-021)
+        </div>
+      </div>
+
+      <div class="ent fu">
+        <div class="ent-hd">
+          <div class="ent-ico" style="background:rgba(96,165,250,.12)">⚙️</div>
+          <div><div class="ent-name">Preferences</div><div class="ent-desc">Singleton per install</div></div>
+        </div>
+        <div class="ent-fields">
+          <div class="field"><span class="fn">primary_language</span><span class="ft">TEXT</span></div>
+          <div class="field"><span class="fn">default_tone</span><span class="ft">TEXT</span></div>
+          <div class="field"><span class="fn">lead_time_days</span><span class="ft">INT</span></div>
+          <div class="field"><span class="fn">time_zone</span><span class="ft">TEXT</span></div>
+          <div class="field"><span class="fn">inference_enabled</span><span class="ft">BOOL</span></div>
+          <div class="field"><span class="fn">belated_grace_days</span><span class="ft">INT</span></div>
+        </div>
+      </div>
+
+    </div>
+  </div>
+</section>
+
+<!-- ── TECH STACK ── -->
+<section id="tech">
+  <div class="wrap">
+    <div class="slabel">Technology</div>
+    <h2>Built on solid foundations</h2>
+    <p style="margin-top:10px;max-width:58ch;">Every dependency was chosen to satisfy the spec's local-first, no-cloud, encrypted-at-rest requirements.</p>
+    <div class="techs">
+
+      <div class="tcard fu">
+        <div class="tcard-hd">
+          <div class="tlogo" style="background:rgba(37,211,102,.1)">📡</div>
+          <div><div class="tname">Baileys</div><div class="tver">@whiskeysockets/baileys</div></div>
+        </div>
+        <p>TypeScript WhatsApp Web multi-device library using native WebSockets — no Puppeteer. Multi-device protocol lets the user's phone stay active while the daemon holds a paired session.</p>
+        <span class="ttag" style="background:rgba(37,211,102,.1);color:#25D366">WhatsApp Integration</span>
+      </div>
+
+      <div class="tcard fu">
+        <div class="tcard-hd">
+          <div class="tlogo" style="background:rgba(192,132,252,.1)">🗄️</div>
+          <div><div class="tname">SQLCipher</div><div class="tver">better-sqlite3 + SQLCipher</div></div>
+        </div>
+        <p>AES-256 page-level encrypted SQLite. Transparent encryption, synchronous API, full SQL for catch-up sweeps. Key derived from passphrase via argon2id.</p>
+        <span class="ttag" style="background:rgba(192,132,252,.1);color:#C084FC">Encrypted Storage</span>
+      </div>
+
+      <div class="tcard fu">
+        <div class="tcard-hd">
+          <div class="tlogo" style="background:rgba(251,191,36,.1)">🔐</div>
+          <div><div class="tname">argon2id</div><div class="tver">argon2 npm package</div></div>
+        </div>
+        <p>Memory-hard KDF (64 MB, time cost 3) for passphrase → 32-byte key. Resists GPU / ASIC attacks. Key cached in OS keychain (keytar) for daemon restarts.</p>
+        <span class="ttag" style="background:rgba(251,191,36,.1);color:#FBBF24">Key Derivation</span>
+      </div>
+
+      <div class="tcard fu">
+        <div class="tcard-hd">
+          <div class="tlogo" style="background:rgba(96,165,250,.1)">📅</div>
+          <div><div class="tname">Luxon</div><div class="tver">luxon ^3</div></div>
+        </div>
+        <p>TZ-aware date math via IANA tz database. Handles annual recurrence, leap-day logic (Feb 29 → Feb 28 in non-leap years), and TZ-aware reminder scheduling.</p>
+        <span class="ttag" style="background:rgba(96,165,250,.1);color:#60A5FA">Date &amp; Time</span>
+      </div>
+
+      <div class="tcard fu">
+        <div class="tcard-hd">
+          <div class="tlogo" style="background:rgba(37,211,102,.08)">🧠</div>
+          <div><div class="tname">chrono-node + lexicons</div><div class="tver">en / de / fr / it / es</div></div>
+        </div>
+        <p>Natural-language date extraction paired with curated wedding/birth trigger lexicons. Fully on-device, deterministic NLU. SC-005: ≥90% recall, &lt;5% false positives.</p>
+        <span class="ttag" style="background:rgba(37,211,102,.08);color:#25D366">On-device NLU</span>
+      </div>
+
+      <div class="tcard fu">
+        <div class="tcard-hd">
+          <div class="tlogo" style="background:rgba(251,113,133,.1)">⚡</div>
+          <div><div class="tname">Vitest + c8</div><div class="tver">≥80% line / ≥70% branch</div></div>
+        </div>
+        <p>TDD with coverage gates in CI. FakeWhatsAppPort isolates WhatsApp. Contract tests for inference accuracy &amp; schema. Microbench gate blocks &gt;5% regression.</p>
+        <span class="ttag" style="background:rgba(251,113,133,.1);color:#FB7185">Testing</span>
+      </div>
+
+    </div>
+  </div>
+</section>
+
+<!-- ── PRIVACY ── -->
+<section id="priv">
+  <div class="wrap">
+    <div class="slabel">Privacy</div>
+    <h2>Your data stays yours</h2>
+    <p style="margin-top:10px;max-width:58ch;">Built on one inviolable principle: no personal data leaves your device except the greeting you explicitly approved.</p>
+    <div class="priv-grid">
+      <div>
+        <div class="priv-device">
+          <div class="priv-label">YOUR DEVICE</div>
+          <div class="priv-items">
+            <div class="priv-item"><span>👤</span> Contacts &amp; phone numbers</div>
+            <div class="priv-item"><span>📅</span> Birthdays &amp; anniversaries</div>
+            <div class="priv-item"><span>✉️</span> Greeting drafts &amp; sent logs</div>
+            <div class="priv-item"><span>⚙️</span> Preferences &amp; language settings</div>
+            <div class="priv-item"><span>🔐</span> Encrypted at rest — SQLCipher AES-256</div>
+          </div>
+          <div class="priv-exit">
+            <span style="font-size:1.1rem">↑</span>
+            <span>Only: explicitly approved greeting text transits WhatsApp</span>
+          </div>
+        </div>
+      </div>
+      <div>
+        <div class="guar">
+          <div class="guar-ico">🔒</div>
+          <div><h4>Encrypted at rest</h4><p>All data in SQLCipher AES-256. Unreadable without your passphrase, even if someone copies the raw database file.</p></div>
+        </div>
+        <div class="guar">
+          <div class="guar-ico">🚫</div>
+          <div><h4>No cloud, no telemetry</h4><p>No backend server. No analytics. No crash reporting. Network activity is limited to WhatsApp's own protocol.</p></div>
+        </div>
+        <div class="guar">
+          <div class="guar-ico">✅</div>
+          <div><h4>Explicit approval required</h4><p>100% of greetings require per-occurrence user approval (SC-006). No auto-sends in v1. Every message has a full audit trail.</p></div>
+        </div>
+        <div class="guar">
+          <div class="guar-ico">🗑️</div>
+          <div><h4>Clean lifecycle</h4><p>Sent-message logs auto-purge after 90 days. In-app wipe removes all data. Uninstall leaves nothing recoverable on the device.</p></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<footer>
+  <strong>SocialMemory</strong> — Birthday Greetings Assistant &nbsp;·&nbsp;
+  TypeScript · Node.js 20 LTS · SQLCipher · Baileys · Luxon · chrono-node · Vitest
+</footer>
+
+<script>
+  /* ── Flow tabs ── */
+  function showFlow(id, btn) {
+    document.querySelectorAll('.fpanel').forEach(p => p.classList.remove('on'));
+    document.querySelectorAll('.ftab').forEach(t => t.classList.remove('on'));
+    document.getElementById('fp-' + id).classList.add('on');
+    btn.classList.add('on');
+  }
+
+  /* ── Hero chat animation ── */
+  const heroScript = [
+    { type:'out', text:"Remember Anna Müller +41791234567 birthday March 15", delay:600 },
+    { type:'in',  text:"✅ Got it! Anna's birthday (15 Mar) saved.<br>Next reminder: 14 March 🔔", delay:1600 },
+    { type:'out', text:"Max and Lisa got married last Saturday the 3rd!", delay:3200 },
+    { type:'in',  text:"🎊 Save May 3 as Max &amp; Lisa's anniversary? Reply yes/no", delay:4300 },
+    { type:'out', text:"yes", delay:5700 },
+    { type:'in',  text:"✅ Saved! I'll remind you every year 💑", delay:6500 },
+  ];
+
+  function runHeroChat() {
+    const c = document.getElementById('hero-chat');
+    if (!c) return;
+    c.innerHTML = '';
+    heroScript.forEach(({ type, text, delay }) => {
+      setTimeout(() => {
+        const m = document.createElement('div');
+        m.className = 'msg msg-' + type + ' show';
+        const t = new Date().toLocaleTimeString('en-GB',{hour:'2-digit',minute:'2-digit'});
+        m.innerHTML = text + `<span class="msg-time">${t}${type==='out'?' ✓✓':''}</span>`;
+        c.appendChild(m);
+        c.scrollTop = c.scrollHeight;
+      }, delay);
+    });
+    setTimeout(runHeroChat, 9500);
+  }
+  runHeroChat();
+
+  /* ── Scroll fade-up ── */
+  const fuObs = new IntersectionObserver(entries => {
+    entries.forEach(e => { if (e.isIntersecting) e.target.classList.add('vis'); });
+  }, { threshold: 0.12 });
+  document.querySelectorAll('.fu').forEach(el => fuObs.observe(el));
+
+  /* ── SVG arch path animation ── */
+  const archObs = new IntersectionObserver(entries => {
+    entries.forEach(e => {
+      if (e.isIntersecting) {
+        e.target.querySelectorAll('.ap').forEach((p, i) => {
+          setTimeout(() => p.classList.add('drawn'), i * 180);
+        });
+      }
+    });
+  }, { threshold: 0.25 });
+  const ad = document.getElementById('arch-diag');
+  if (ad) archObs.observe(ad);
+</script>
+</body>
+</html>

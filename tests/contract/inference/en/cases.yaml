@@ -1,0 +1,29 @@
+# English inference test cases
+positive:
+  - text: "Anna and Ben are getting married on June 14, 2026"
+    expected_category: wedding_anniversary
+    expected_date_approx: "2026-06-14"
+  - text: "I'm invited to Sarah's wedding this Saturday"
+    expected_category: wedding_anniversary
+  - text: "Just heard that Mike and Lisa tied the knot yesterday"
+    expected_category: wedding_anniversary
+  - text: "Maria had a baby boy last Tuesday"
+    expected_category: child_birthday
+  - text: "Tom and Sue gave birth to a daughter on March 3rd"
+    expected_category: child_birthday
+  - text: "My cousin's wedding is on July 15th"
+    expected_category: wedding_anniversary
+  - text: "Emma was born on September 22, 2025"
+    expected_category: child_birthday
+  - text: "Jack and Jill are getting married next June"
+    expected_category: wedding_anniversary
+  - text: "We had a baby! Born December 1st"
+    expected_category: child_birthday
+  - text: "Their wedding ceremony was beautiful, took place on April 20th"
+    expected_category: wedding_anniversary
+negative:
+  - text: "Let's have dinner tonight"
+  - text: "I need to buy groceries"
+  - text: "The weather is nice today"
+  - text: "Meeting at 3pm"
+  - text: "Can you call me back?"
